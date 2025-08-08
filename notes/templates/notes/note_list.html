@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Your Notes</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f5f6fa; margin: 0; }
+    header { background: #343a40; color:#fff; padding: 1rem; text-align:center; }
+    .container { max-width: 800px; margin: 2rem auto; background:#fff; padding: 1.5rem; border-radius: 12px; box-shadow: 0 2px 8px #0001; }
+    .topbar { display:flex; justify-content: space-between; align-items:center; margin-bottom: 1rem; }
+    a.button { padding: 8px 12px; background:#007bff; color:#fff; text-decoration:none; border-radius:6px; }
+    .note { border-bottom: 1px solid #eee; padding: 10px 0; }
+    .note:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Notes</h1>
+  </header>
+  <div class="container">
+    {% if messages %}
+      <ul style="list-style:none; padding:0; margin:0 0 12px 0;">
+        {% for message in messages %}
+          <li style="background:#e6ffed; border:1px solid #b7eb8f; color:#155724; padding:8px 10px; border-radius:6px; margin-bottom:6px;">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    <div class="topbar">
+      <div>Logged in as {{ request.user.username }}</div>
+      <div>
+        <a class="button" href="{% url 'note-add' %}">+ New Note</a>
+        <form method="post" action="{% url 'logout' %}" style="display:inline-block; margin-left:6px;">
+          {% csrf_token %}
+          <button type="submit" class="button">Logout</button>
+        </form>
+      </div>
+    </div>
+    {% for note in notes %}
+      <div class="note">
+        <h3><a href="{% url 'note-detail' note.pk %}">{{ note.title }}</a></h3>
+        <small>Updated: {{ note.updated_at|date:"Y-m-d H:i" }} {% if request.user.is_superuser %}| Owner: {{ note.owner.username }}{% endif %}</small>
+      </div>
+    {% empty %}
+      <p>No notes yet. Create one!</p>
+    {% endfor %}
+  </div>
+</body>
+</html>
